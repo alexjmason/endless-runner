@@ -22,6 +22,8 @@ export class UI {
     
     this.highScoreManager = new HighScoreManager();
     this.pendingScore = 0;
+    this.pendingDistance = 0;
+    this.pendingCoins = 0;
     this.newScoreIndex = -1;
     
     this.onStart = null;
@@ -97,7 +99,12 @@ export class UI {
     const initials = this.getInitials();
     if (initials.length < 3) return;
     
-    this.newScoreIndex = this.highScoreManager.addScore(initials, this.pendingScore);
+    this.newScoreIndex = this.highScoreManager.addScore(
+      initials, 
+      this.pendingScore,
+      this.pendingDistance,
+      this.pendingCoins
+    );
     this.initialEntry.classList.remove('active');
     this.renderHighScores();
   }
@@ -112,10 +119,15 @@ export class UI {
     
     this.highScoresList.innerHTML = scores.map((entry, index) => {
       const isNew = index === this.newScoreIndex;
+      const distance = entry.distance !== undefined ? Math.floor(entry.distance) : '-';
+      const coins = entry.coins !== undefined ? entry.coins : '-';
+      
       return `
         <li class="${isNew ? 'new-score' : ''}">
           <span class="rank">#${index + 1}</span>
           <span class="initials">${entry.initials}</span>
+          <span class="score-detail distance">${distance}m</span>
+          <span class="score-detail coins">${coins}©</span>
           <span class="score">${entry.score.toLocaleString()}</span>
         </li>
       `;
@@ -139,10 +151,12 @@ export class UI {
     this.startScreen.style.display = 'none';
   }
   
-  showGameOver(finalScore) {
+  showGameOver(finalScore, distance, coins) {
     this.gameOverScreen.style.display = 'flex';
     this.finalScore.textContent = Math.floor(finalScore);
     this.pendingScore = finalScore;
+    this.pendingDistance = distance || 0;
+    this.pendingCoins = coins || 0;
     this.newScoreIndex = -1;
     
     // Check if this is a high score

@@ -175,7 +175,7 @@ export class Game {
     soundManager.playGameOver();
     
     const finalScore = this.score + this.coins;
-    this.ui.showGameOver(finalScore);
+    this.ui.showGameOver(finalScore, this.score, this.coins);
   }
   
   update(delta) {

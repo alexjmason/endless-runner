@@ -160,6 +160,18 @@
         letter-spacing: 2px;
       }
 
+      .high-scores-header {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        padding: 5px 20px;
+        font-size: 12px;
+        color: #888;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+
       .high-scores-list {
         list-style: none;
         padding: 0;
@@ -191,28 +203,54 @@
         50% { transform: scale(1.02); }
       }
 
-      .high-scores-list .rank {
+      .high-scores-list .rank, .high-scores-header .rank {
         font-weight: bold;
         color: #888;
         width: 30px;
+        text-align: center;
       }
 
       .high-scores-list li:nth-child(1) .rank { color: #ffd700; }
       .high-scores-list li:nth-child(2) .rank { color: #c0c0c0; }
       .high-scores-list li:nth-child(3) .rank { color: #cd7f32; }
 
-      .high-scores-list .initials {
+      .high-scores-list .initials, .high-scores-header .initials {
         font-weight: bold;
         letter-spacing: 2px;
         width: 60px;
         text-align: center;
       }
 
-      .high-scores-list .score {
+      .high-scores-list .score-detail, .high-scores-header .score-detail {
+        color: #ccc;
+        width: 70px;
+        text-align: right;
+        font-size: 16px;
+      }
+      
+      .high-scores-header .score-detail {
+        font-size: 12px;
+        color: #888;
+      }
+
+      .high-scores-list .score-detail.coins, .high-scores-header .score-detail.coins {
+        color: #ffd700;
+        width: 60px;
+      }
+      
+      .high-scores-header .score-detail.coins {
+        color: #888;
+      }
+
+      .high-scores-list .score, .high-scores-header .score {
         color: #fff;
         font-weight: bold;
         width: 80px;
         text-align: right;
+      }
+
+      .high-scores-header .score {
+        color: #888;
       }
 
       .no-scores {
@@ -316,6 +354,13 @@
           
           <div class="high-scores" id="high-scores">
             <h2>High Scores</h2>
+            <div class="high-scores-header">
+              <span class="rank">#</span>
+              <span class="initials">AAA</span>
+              <span class="score-detail">DIST</span>
+              <span class="score-detail coins">COINS</span>
+              <span class="score">SCORE</span>
+            </div>
             <ul class="high-scores-list" id="high-scores-list">
               <li class="no-scores">No high scores yet!</li>
             </ul>

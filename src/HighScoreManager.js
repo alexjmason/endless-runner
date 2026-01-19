@@ -37,10 +37,12 @@ export class HighScoreManager {
     return score > this.scores[this.scores.length - 1].score;
   }
   
-  addScore(initials, score) {
+  addScore(initials, score, distance, coins) {
     const entry = {
       initials: initials.toUpperCase().slice(0, 3),
       score: Math.floor(score),
+      distance: Math.floor(distance),
+      coins: Math.floor(coins),
       date: Date.now()
     };
     
