@@ -4,6 +4,7 @@ import { Player } from './Player.js';
 import { Track } from './Track.js';
 import { ObstacleManager } from './Obstacle.js';
 import { CollectibleManager } from './Collectible.js';
+import { CloudManager } from './Cloud.js';
 import { GiraffeAttack } from './Giraffe.js';
 import { UI } from './UI.js';
 import { soundManager } from './SoundManager.js';
@@ -17,6 +18,7 @@ export class Game {
     this.track = null;
     this.obstacleManager = null;
     this.collectibleManager = null;
+    this.cloudManager = null;
     this.giraffeAttack = null;
     this.ui = null;
     
@@ -107,6 +109,7 @@ export class Game {
     this.player = new Player(this.scene);
     this.obstacleManager = new ObstacleManager(this.scene);
     this.collectibleManager = new CollectibleManager(this.scene);
+    this.cloudManager = new CloudManager(this.scene);
     this.giraffeAttack = new GiraffeAttack(this.scene);
   }
   
@@ -152,6 +155,7 @@ export class Game {
     this.track.reset();
     this.obstacleManager.reset();
     this.collectibleManager.reset();
+    this.cloudManager.reset();
     this.giraffeAttack.reset();
     
     // Reset UI
@@ -189,6 +193,7 @@ export class Game {
     // Update game components
     this.track.update(this.speed);
     this.player.update(delta, this.speed, this.isPlaying);
+    this.cloudManager.update(this.speed);
     this.obstacleManager.update(this.speed, this.distance);
     this.collectibleManager.update(
       this.speed, 
