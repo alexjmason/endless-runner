@@ -74,8 +74,16 @@ export class Game {
     
     // Directional light (sun)
     const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
-    directionalLight.position.set(10, 20, 10);
+    const sunPosition = new THREE.Vector3(10, 20, 10);
+    directionalLight.position.copy(sunPosition);
     directionalLight.castShadow = true;
+    
+    // Sun mesh
+    const sunGeometry = new THREE.SphereGeometry(3, 32, 32);
+    const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xffdd00 });
+    const sun = new THREE.Mesh(sunGeometry, sunMaterial);
+    sun.position.copy(sunPosition);
+    this.scene.add(sun);
     
     // Shadow settings
     directionalLight.shadow.mapSize.width = 2048;
