@@ -146,7 +146,18 @@ export class Track {
     
     // Foliage (low-poly cone shape)
     const foliageGeometry = new THREE.ConeGeometry(1.2, 2.5, 6);
-    const foliageMaterial = new THREE.MeshLambertMaterial({ color: 0x228b22 });
+    
+    // Random slightly different green color
+    const greenShades = [
+      0x228b22, // Forest Green (Original)
+      0x1b6e1b, // Darker
+      0x29a329, // Lighter
+      0x2e8b57, // Sea Green
+      0x228b3b  // Slightly different hue
+    ];
+    const foliageColor = greenShades[Math.floor(Math.random() * greenShades.length)];
+    
+    const foliageMaterial = new THREE.MeshLambertMaterial({ color: foliageColor });
     const foliage = new THREE.Mesh(foliageGeometry, foliageMaterial);
     foliage.position.y = 2.5;
     foliage.castShadow = true;
