@@ -212,6 +212,7 @@ export class Game {
     const collected = this.collectibleManager.checkCollection(playerBox);
     if (collected > 0) {
       this.coins += collected;
+      soundManager.playCoin();
     }
     
     // Update UI
