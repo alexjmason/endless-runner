@@ -18,13 +18,13 @@ export class ObstacleManager {
         obstacle = this.createBarrier(lane, z);
         break;
       case 1:
-        obstacle = this.createCrate(lane, z);
+        obstacle = this.createParkedCar(lane, z);
         break;
       case 2:
         obstacle = this.createCone(lane, z);
         break;
       default:
-        obstacle = this.createCrate(lane, z);
+        obstacle = this.createParkedCar(lane, z);
     }
     
     this.obstacles.push(obstacle);
@@ -76,28 +76,115 @@ export class ObstacleManager {
     };
   }
   
-  createCrate(lane, z) {
-    const size = 1 + Math.random() * 0.5;
-    const geometry = new THREE.BoxGeometry(size, size, size);
-    const color = CONFIG.OBSTACLE_COLORS[randomInt(0, CONFIG.OBSTACLE_COLORS.length - 1)];
-    const material = new THREE.MeshLambertMaterial({ color });
+  createParkedCar(lane, z) {
+    const group = new THREE.Group();
     
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(getLaneX(lane), size / 2, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+    // Car random color
+    const carColors = [0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 0x00ffff, 0xff00ff];
+    const color = carColors[randomInt(0, carColors.length - 1)];
     
-    // Add some edge lines for low-poly look
-    const edges = new THREE.EdgesGeometry(geometry);
-    const line = new THREE.LineSegments(
-      edges,
-      new THREE.LineBasicMaterial({ color: 0x000000 })
-    );
-    mesh.add(line);
+    // Main Body
+    const bodyGeometry = new THREE.BoxGeometry(1.8, 0.6, 3.5);
+    const bodyMaterial = new THREE.MeshLambertMaterial({ color });
+    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+    body.position.y = 0.6;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    group.add(body);
+    
+    // Cabin
+    const cabinGeometry = new THREE.BoxGeometry(1.4, 0.5, 2.0);
+    const cabinMaterial = new THREE.MeshLambertMaterial({ color: 0xccccff });
+    const cabin = new THREE.Mesh(cabinGeometry, cabinMaterial);
+    cabin.position.y = 1.15;
+    cabin.castShadow = true;
+    cabin.receiveShadow = true;
+    group.add(cabin);
+    
+    // Wheels
+    const wheelGeometry = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 12);
+    wheelGeometry.rotateZ(Math.PI / 2);
+    const wheelMaterial = new THREE.MeshLambertMaterial({ color: 0x333333 });
+    
+    const wheelPositions = [
+      { x: -0.8, z: -1.0 },
+      { x: 0.8, z: -1.0 },
+      { x: -0.8, z: 1.0 },
+      { x: 0.8, z: 1.0 }
+    ];
+
+    wheelPositions.forEach(pos => {
+      const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+      wheel.position.set(pos.x, 0.3, pos.z);
+      wheel.castShadow = true;
+      group.add(wheel);
+    });
+    
+    // Headlights
+    const lightGeometry = new THREE.BoxGeometry(0.3, 0.2, 0.1);
+    const lightMaterial = new THREE.MeshLambertMaterial({ color: 0xffffcc });
+    
+    const leftLight = new THREE.Mesh(lightGeometry, lightMaterial);
+    leftLight.position.set(-0.6, 0.7, 1.75);
+    group.add(leftLight);
+    
+    const rightLight = new THREE.Mesh(lightGeometry, lightMaterial);
+    rightLight.position.set(0.6, 0.7, 1.75);
+    group.add(rightLight);
+
+    // Tail lights
+    const tailLightGeometry = new THREE.BoxGeometry(0.3, 0.2, 0.1);
+    const tailLightMaterial = new THREE.MeshLambertMaterial({ color: 0xff0000 });
+    
+    const leftTailLight = new THREE.Mesh(tailLightGeometry, tailLightMaterial);
+    leftTailLight.position.set(-0.6, 0.7, -1.75);
+    group.add(leftTailLight);
+    
+    const rightTailLight = new THREE.Mesh(tailLightGeometry, tailLightMaterial);
+    rightTailLight.position.set(0.6, 0.7, -1.75);
+    group.add(rightTailLight);
+
+    group.position.set(getLaneX(lane), 0, z);
+    
+    // Orient the car to face the player (optional, but looks better if they are parked facing us or away)
+    // By default they face +Z. Player runs towards -Z (usually) or objects move towards +Z?
+    // In this game, `obstacle.mesh.position.z -= speed;` suggests obstacles move towards -Z? 
+    // Wait, update loop: `obstacle.mesh.position.z -= speed;`
+    // And `OBSTACLE_SPAWN_DISTANCE` is 50. `OBSTACLE_DESPAWN_DISTANCE` is -10.
+    // So obstacles spawn at +50 and move to -10.
+    // Player is likely at 0.
+    // So obstacles move towards the player (if player is at 0 looking at +Z? No).
+    // Usually in endless runners, player is at 0, world moves towards -Z.
+    // Or player moves towards -Z.
+    // Here `obstacle.mesh.position.z -= speed;` means obstacles decrease Z.
+    // So they move from +Z to -Z.
+    // Player is probably static at Z=0 or similar.
+    // If obstacles move -Z, they come FROM the distance TOWARDS the camera (if camera looks at +Z).
+    // Or if camera looks at -Z, they come from behind?
+    
+    // Let's check Game.js or Main.js for camera setup.
+    // For now, I'll assume the car should face "forward" or "backward" relative to the road. 
+    // A box is symmetric so it didn't matter. A car has a front.
+    // I made the headlights at +Z (1.75).
+    // If they spawn at +50 and move to 0, they are moving towards -Z.
+    // So +Z is the "back" of the movement direction.
+    // If the car faces +Z, it faces AWAY from the direction of travel (it's reversing towards the player?).
+    // Or if the player is running towards +Z, and obstacles are static?
+    // "obstacle.mesh.position.z -= speed" -> Obstacles move in -Z direction.
+    // If player is running forward, obstacles should move relative to player.
+    // If player runs "North" and North is -Z.
+    // Then obstacles appear at -Z and move +Z?
+    // Here obstacles spawn at +50.
+    // So player is running towards +50?
+    // But `obstacle.mesh.position.z -= speed` moves them from 50 down to -10.
+    // So obstacles move towards negative Z.
+    // If the player is effectively moving +Z, then obstacles should be stationary or moving -Z relative to player.
+    // If obstacles spawn at +50 (distance) and come closer (to 0), the player is looking at +Z?
+    // Let's verify camera.
     
     return {
-      mesh: mesh,
-      boundingBox: new THREE.Box3().setFromObject(mesh),
+      mesh: group,
+      boundingBox: new THREE.Box3().setFromObject(group),
       lane: lane
     };
   }
