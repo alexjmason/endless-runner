@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Endless Runner</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        overflow: hidden;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #1a1a2e;
+      }
+
+      #game-container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      #ui-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      #score-display {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        color: white;
+        font-size: 24px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      #score-display .label {
+        font-size: 14px;
+        opacity: 0.7;
+      }
+
+      #score-display .value {
+        font-size: 36px;
+        font-weight: bold;
+      }
+
+      #coins-display {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        color: #ffd700;
+        font-size: 24px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      #coins-display .coin-icon {
+        width: 30px;
+        height: 30px;
+        background: #ffd700;
+        border-radius: 50%;
+        border: 3px solid #ff8c00;
+      }
+
+      #start-screen,
+      #game-over-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.7);
+        pointer-events: auto;
+      }
+
+      #game-over-screen {
+        display: none;
+      }
+
+      .screen-title {
+        font-size: 64px;
+        color: white;
+        margin-bottom: 20px;
+        text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+      }
+
+      .screen-subtitle {
+        font-size: 24px;
+        color: #aaa;
+        margin-bottom: 40px;
+      }
+
+      .final-score {
+        font-size: 32px;
+        color: #ffd700;
+        margin-bottom: 30px;
+      }
+
+      .btn {
+        padding: 15px 50px;
+        font-size: 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        pointer-events: auto;
+      }
+
+      .btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+      }
+
+      .controls-hint {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #888;
+        font-size: 16px;
+      }
+
+      .controls-hint kbd {
+        background: #333;
+        padding: 5px 10px;
+        border-radius: 5px;
+        margin: 0 5px;
+      }
+
+      /* High Score Styles */
+      .high-scores {
+        margin: 20px 0;
+        text-align: center;
+      }
+
+      .high-scores h2 {
+        color: #ffd700;
+        font-size: 24px;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .high-scores-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .high-scores-list li {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        padding: 8px 20px;
+        font-size: 18px;
+        color: #ccc;
+        background: rgba(255, 255, 255, 0.05);
+        margin: 5px 0;
+        border-radius: 5px;
+        min-width: 250px;
+      }
+
+      .high-scores-list li.new-score {
+        background: rgba(255, 215, 0, 0.2);
+        color: #ffd700;
+        animation: pulse 1s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+      }
+
+      .high-scores-list .rank {
+        font-weight: bold;
+        color: #888;
+        width: 30px;
+      }
+
+      .high-scores-list li:nth-child(1) .rank { color: #ffd700; }
+      .high-scores-list li:nth-child(2) .rank { color: #c0c0c0; }
+      .high-scores-list li:nth-child(3) .rank { color: #cd7f32; }
+
+      .high-scores-list .initials {
+        font-weight: bold;
+        letter-spacing: 2px;
+        width: 60px;
+        text-align: center;
+      }
+
+      .high-scores-list .score {
+        color: #fff;
+        font-weight: bold;
+        width: 80px;
+        text-align: right;
+      }
+
+      .no-scores {
+        color: #666;
+        font-style: italic;
+        padding: 20px;
+      }
+
+      /* Initial Entry */
+      .initial-entry {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        margin: 20px 0;
+      }
+
+      .initial-entry.active {
+        display: flex;
+      }
+
+      .initial-entry h3 {
+        color: #ffd700;
+        font-size: 20px;
+        margin-bottom: 15px;
+      }
+
+      .initial-input-container {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+
+      .initial-input {
+        width: 50px;
+        height: 60px;
+        font-size: 32px;
+        text-align: center;
+        text-transform: uppercase;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid #667eea;
+        border-radius: 8px;
+        color: white;
+        caret-color: #ffd700;
+      }
+
+      .initial-input:focus {
+        outline: none;
+        border-color: #ffd700;
+        background: rgba(255, 215, 0, 0.1);
+      }
+
+      .btn-submit {
+        padding: 10px 30px;
+        font-size: 18px;
+        background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+        color: #1a1a2e;
+        font-weight: bold;
+      }
+
+      .btn-submit:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-container">
+      <div id="ui-overlay">
+        <div id="score-display">
+          <div class="label">DISTANCE</div>
+          <div class="value" id="score-value">0</div>
+        </div>
+        <div id="coins-display">
+          <div class="coin-icon"></div>
+          <span id="coins-value">0</span>
+        </div>
+
+        <div id="start-screen">
+          <h1 class="screen-title">ENDLESS RUNNER</h1>
+          <p class="screen-subtitle">How far can you go?</p>
+          <button class="btn" id="start-btn">START</button>
+          <p class="controls-hint">
+            Use <kbd>A</kbd> / <kbd>D</kbd> or <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> to switch lanes
+          </p>
+        </div>
+
+        <div id="game-over-screen">
+          <h1 class="screen-title">GAME OVER</h1>
+          <p class="final-score">Score: <span id="final-score">0</span></p>
+          
+          <div class="initial-entry" id="initial-entry">
+            <h3>NEW HIGH SCORE!</h3>
+            <div class="initial-input-container">
+              <input type="text" class="initial-input" id="initial-1" maxlength="1" autocomplete="off" />
+              <input type="text" class="initial-input" id="initial-2" maxlength="1" autocomplete="off" />
+              <input type="text" class="initial-input" id="initial-3" maxlength="1" autocomplete="off" />
+            </div>
+            <button class="btn btn-submit" id="submit-score-btn">SUBMIT</button>
+          </div>
+          
+          <div class="high-scores" id="high-scores">
+            <h2>High Scores</h2>
+            <ul class="high-scores-list" id="high-scores-list">
+              <li class="no-scores">No high scores yet!</li>
+            </ul>
+          </div>
+          
+          <button class="btn" id="restart-btn">PLAY AGAIN</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
