@@ -131,6 +131,35 @@ export class Track {
         tileGroup.add(rightTree);
       }
     }
+
+    // Add flowers sporadically
+    const flowerCount = 8;
+    
+    for (let i = 0; i < flowerCount; i++) {
+      const zPos = (Math.random() * length) - length / 2;
+      
+      // Left side flowers
+      if (Math.random() > 0.4) {
+        const leftFlower = this.createFlower();
+        leftFlower.position.set(
+          -(roadWidth / 2 + 0.5 + Math.random() * 4),
+          0,
+          zPos
+        );
+        tileGroup.add(leftFlower);
+      }
+      
+      // Right side flowers
+      if (Math.random() > 0.4) {
+        const rightFlower = this.createFlower();
+        rightFlower.position.set(
+          roadWidth / 2 + 0.5 + Math.random() * 4,
+          0,
+          zPos
+        );
+        tileGroup.add(rightFlower);
+      }
+    }
   }
   
   createTree() {
@@ -181,6 +210,42 @@ export class Track {
     
     // Random scale variation
     const scale = 0.7 + Math.random() * 0.6;
+    group.scale.set(scale, scale, scale);
+    
+    return group;
+  }
+
+  createFlower() {
+    const group = new THREE.Group();
+    
+    // Stem
+    const stemGeometry = new THREE.BoxGeometry(0.05, 0.4, 0.05);
+    const stemMaterial = new THREE.MeshLambertMaterial({ color: 0x228b22 });
+    const stem = new THREE.Mesh(stemGeometry, stemMaterial);
+    stem.position.y = 0.2;
+    stem.castShadow = true;
+    group.add(stem);
+    
+    // Flower head
+    const headGeometry = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+    // Random flower color
+    const colors = [
+      0xff0000, // Red
+      0xffff00, // Yellow
+      0xff69b4, // Pink
+      0xffffff, // White
+      0x800080, // Purple
+      0xffa500  // Orange
+    ];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const headMaterial = new THREE.MeshLambertMaterial({ color: color });
+    const head = new THREE.Mesh(headGeometry, headMaterial);
+    head.position.y = 0.5;
+    head.castShadow = true;
+    group.add(head);
+    
+    // Random scale
+    const scale = 0.8 + Math.random() * 0.4;
     group.scale.set(scale, scale, scale);
     
     return group;
