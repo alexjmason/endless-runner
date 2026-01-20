@@ -155,7 +155,23 @@ export class Track {
       0x2e8b57, // Sea Green
       0x228b3b  // Slightly different hue
     ];
-    const foliageColor = greenShades[Math.floor(Math.random() * greenShades.length)];
+    
+    // Red shades for variety
+    const redShades = [
+      0x8b0000, // Dark Red
+      0xff4500, // Orange Red
+      0xcd5c5c, // Indian Red
+      0xa52a2a, // Brown
+      0xb22222  // Firebrick
+    ];
+
+    let foliageColor;
+    // 20% chance of red/autumn trees
+    if (Math.random() < 0.2) {
+      foliageColor = redShades[Math.floor(Math.random() * redShades.length)];
+    } else {
+      foliageColor = greenShades[Math.floor(Math.random() * greenShades.length)];
+    }
     
     const foliageMaterial = new THREE.MeshLambertMaterial({ color: foliageColor });
     const foliage = new THREE.Mesh(foliageGeometry, foliageMaterial);
